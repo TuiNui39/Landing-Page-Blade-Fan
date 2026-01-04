@@ -6,10 +6,11 @@
  * - Primary CTA: Shopee ร้านหลัก (event_primary_shopee_click)
  * - Secondary CTA: Lazada, TikTok ร้านหลัก
  * - Optional CTA: ร้านสำรอง (Text links)
+ * - LINE: ช่องทางช่วยตัดสินใจ (event_line_contact_click)
  */
 
-import { useEffect, useRef, useState } from "react";
-import { Star, Check, Truck, Shield, FileText, ChevronDown, Wind, Zap, Clock, ThumbsUp, Package, Phone, ExternalLink } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Star, Check, Truck, Shield, FileText, ChevronDown, Wind, Zap, Clock, ThumbsUp, Phone, ExternalLink, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -27,6 +28,9 @@ const LINKS = {
   // Optional - ร้านสำรอง
   shopeeSecondary: "https://shopee.co.th/product/738542242/43252040945/",
   tiktokSecondary: "https://shop.tiktok.com/view/product/1731253860199139267?region=TH&source=seller_center",
+  
+  // LINE Official Account
+  line: "https://line.me/R/ti/p/@332zhzed",
 };
 
 // ==========================================
@@ -96,6 +100,15 @@ const handleOptionalTiktok2Click = () => {
   window.open(LINKS.tiktokSecondary, '_blank');
 };
 
+// LINE Event Handler
+const handleLineClick = () => {
+  trackEvent('event_line_contact_click', {
+    platform: 'line',
+    conversion_type: 'assist',
+  });
+  window.open(LINKS.line, '_blank');
+};
+
 // ==========================================
 // CTA COMPONENTS
 // ==========================================
@@ -115,54 +128,91 @@ function PrimaryCTA({ className = "" }: { className?: string }) {
   );
 }
 
-// Secondary CTAs - ปุ่มรอง สำหรับ Lazada และ TikTok
+// Secondary CTAs - ปุ่มรอง สำหรับ Lazada และ TikTok (ลด Visual Weight)
 function SecondaryCTAs({ showLabel = true }: { showLabel?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-2">
       {showLabel && (
-        <p className="text-gray-500 text-sm">หรือซื้อผ่านแพลตฟอร์มอื่น</p>
+        <p className="text-gray-400 text-xs">หรือซื้อผ่านแพลตฟอร์มอื่น</p>
       )}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-2">
         <Button 
           onClick={handleSecondaryLazadaClick}
           variant="outline"
-          className="border-2 border-blue-500 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-medium"
+          className="border border-gray-300 text-gray-500 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-normal h-9"
         >
-          <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-          </svg>
-          ซื้อใน Lazada
+          Lazada
         </Button>
         <Button 
           onClick={handleSecondaryTiktokClick}
           variant="outline"
-          className="border-2 border-gray-700 text-gray-700 hover:bg-gray-50 px-6 py-3 rounded-lg font-medium"
+          className="border border-gray-300 text-gray-500 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-normal h-9"
         >
-          <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
-          </svg>
-          ดูใน TikTok Shop
+          TikTok Shop
         </Button>
       </div>
     </div>
   );
 }
 
+// LINE CTA - ช่องทางช่วยตัดสินใจ
+function LineCTA({ variant = "default" }: { variant?: "default" | "hero" | "final" }) {
+  if (variant === "hero") {
+    return (
+      <div className="flex flex-col items-center md:items-start gap-2 mt-4">
+        <p className="text-blue-200 text-sm">ไม่แน่ใจรุ่นหรือขนาด? สอบถามทาง LINE ได้เลย</p>
+        <button 
+          onClick={handleLineClick}
+          className="flex items-center gap-2 text-white/80 hover:text-white text-sm underline underline-offset-2 transition-colors"
+        >
+          <MessageCircle className="w-4 h-4" />
+          แอด LINE ปรึกษาฟรี @332zhzed
+        </button>
+      </div>
+    );
+  }
+  
+  if (variant === "final") {
+    return (
+      <div className="bg-white/5 backdrop-blur rounded-lg p-4 mt-4 max-w-sm mx-auto">
+        <p className="text-blue-200 text-sm mb-2">ยังไม่แน่ใจ? ปรึกษาก่อนซื้อได้</p>
+        <button 
+          onClick={handleLineClick}
+          className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          <MessageCircle className="w-4 h-4" />
+          แอด LINE ปรึกษาฟรี
+        </button>
+      </div>
+    );
+  }
+  
+  return (
+    <button 
+      onClick={handleLineClick}
+      className="flex items-center gap-2 text-gray-500 hover:text-green-600 text-sm transition-colors"
+    >
+      <MessageCircle className="w-4 h-4" />
+      <span className="underline underline-offset-2">แอด LINE ปรึกษาฟรี</span>
+    </button>
+  );
+}
+
 // Optional CTAs - Text links สำหรับร้านสำรอง
 function OptionalCTAs() {
   return (
-    <div className="text-center mt-6 pt-4 border-t border-gray-200">
-      <p className="text-gray-400 text-sm mb-2">หรือเลือกซื้อจากร้านอื่น</p>
-      <div className="flex flex-wrap justify-center gap-4 text-sm">
+    <div className="text-center mt-4 pt-3 border-t border-gray-100">
+      <p className="text-gray-400 text-xs mb-2">หรือเลือกซื้อจากร้านอื่น</p>
+      <div className="flex flex-wrap justify-center gap-4 text-xs">
         <button 
           onClick={handleOptionalShopee2Click}
-          className="text-gray-500 hover:text-orange-500 underline underline-offset-2 flex items-center gap-1 transition-colors"
+          className="text-gray-400 hover:text-orange-500 underline underline-offset-2 flex items-center gap-1 transition-colors"
         >
           Shopee ร้านที่ 2 <ExternalLink className="w-3 h-3" />
         </button>
         <button 
           onClick={handleOptionalTiktok2Click}
-          className="text-gray-500 hover:text-gray-700 underline underline-offset-2 flex items-center gap-1 transition-colors"
+          className="text-gray-400 hover:text-gray-600 underline underline-offset-2 flex items-center gap-1 transition-colors"
         >
           TikTok Shop ร้านที่ 2 <ExternalLink className="w-3 h-3" />
         </button>
@@ -240,7 +290,7 @@ export default function Home() {
       </div>
 
       {/* ==========================================
-          HERO SECTION - Primary CTA
+          HERO SECTION - Primary CTA + LINE
           ========================================== */}
       <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white overflow-hidden">
         {/* Background Pattern */}
@@ -259,10 +309,15 @@ export default function Home() {
                 <span>รีวิว 4.9 ดาว | ขายแล้วกว่า 5,000+ ชิ้น</span>
               </div>
               
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 leading-tight">
                 เปลี่ยนพัดลมเก่า<br />
                 <span className="text-yellow-300">ให้ลมแรงเหมือนใหม่</span>
               </h1>
+              
+              {/* Sub-headline สำหรับ Keyword Support */}
+              <p className="text-blue-200 text-base md:text-lg mb-4">
+                ใบพัดลมอะไหล่ เกรด A ใบหนา สำหรับพัดลมขนาด 12–18 นิ้ว
+              </p>
               
               <p className="text-lg md:text-xl text-blue-100 mb-6">
                 ใบพัดลมเกรด A ใบหนา ทนทาน<br className="hidden md:block" />
@@ -298,6 +353,9 @@ export default function Home() {
                   ดูขนาดทั้งหมด
                   <ChevronDown className="w-5 h-5 ml-2" />
                 </Button>
+                
+                {/* LINE CTA - ใต้ Primary CTA */}
+                <LineCTA variant="hero" />
               </div>
             </div>
             
@@ -330,7 +388,7 @@ export default function Home() {
       </section>
 
       {/* ==========================================
-          PROBLEM SECTION
+          PROBLEM SECTION - เพิ่มข้อความอธิบาย
           ========================================== */}
       <section className="section-padding bg-white">
         <div className="container">
@@ -338,8 +396,12 @@ export default function Home() {
             <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
               พัดลมที่บ้านมีปัญหาเหล่านี้ไหม?
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
+            <p className="text-gray-600 max-w-2xl mx-auto mb-2">
               ปัญหาที่พบบ่อยในพัดลมที่ใช้มานาน
+            </p>
+            {/* เพิ่มข้อความอธิบายสาเหตุ */}
+            <p className="text-gray-500 text-sm max-w-2xl mx-auto">
+              ปัญหาเหล่านี้ส่วนใหญ่มักเกิดจากใบพัดเสื่อมสภาพหรือใบพัดเสียรูป
             </p>
           </div>
           
@@ -434,10 +496,10 @@ export default function Home() {
             </div>
           </div>
 
-          {/* CTA Section - Primary + Secondary */}
+          {/* CTA Section - Primary + Secondary (ลด Visual Weight ของ Secondary) */}
           <div className="scroll-animate bg-white rounded-2xl p-8 shadow-lg text-center">
             <h3 className="text-xl font-bold text-gray-900 mb-6">พร้อมเปลี่ยนใบพัดแล้วหรือยัง?</h3>
-            <div className="flex flex-col items-center gap-6">
+            <div className="flex flex-col items-center gap-4">
               <PrimaryCTA />
               <SecondaryCTAs />
             </div>
@@ -446,7 +508,7 @@ export default function Home() {
       </section>
 
       {/* ==========================================
-          SIZE OPTIONS SECTION
+          SIZE OPTIONS SECTION - เพิ่มข้อความช่วยตัดสินใจ
           ========================================== */}
       <section id="sizes" className="section-padding bg-white">
         <div className="container">
@@ -461,7 +523,12 @@ export default function Home() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
             {SIZES.map((item, index) => (
-              <Card key={index} className="scroll-animate card-hover border-2 hover:border-blue-500 cursor-pointer group" style={{ animationDelay: `${index * 0.1}s` }}>
+              <Card 
+                key={index} 
+                className="scroll-animate card-hover border-2 hover:border-blue-500 cursor-pointer group" 
+                style={{ animationDelay: `${index * 0.1}s` }}
+                onClick={handlePrimaryShopeeClick}
+              >
                 <CardContent className="p-4 text-center">
                   <div className="aspect-square bg-gray-50 rounded-lg mb-4 overflow-hidden group-hover:bg-blue-50 transition-colors">
                     <img 
@@ -478,7 +545,7 @@ export default function Home() {
           </div>
           
           {/* Tip */}
-          <div className="scroll-animate bg-yellow-50 border border-yellow-200 rounded-xl p-4 flex items-start gap-3 max-w-2xl mx-auto">
+          <div className="scroll-animate bg-yellow-50 border border-yellow-200 rounded-xl p-4 flex items-start gap-3 max-w-2xl mx-auto mb-4">
             <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
               <span className="text-xl">💡</span>
             </div>
@@ -488,8 +555,16 @@ export default function Home() {
             </div>
           </div>
           
+          {/* ข้อความช่วยตัดสินใจ + LINE */}
+          <div className="scroll-animate text-center mb-6">
+            <p className="text-gray-500 text-sm mb-2">
+              ไม่แน่ใจขนาด? วัดจากใบพัดเดิม หรือทักแชทให้เราช่วยเลือกได้
+            </p>
+            <LineCTA />
+          </div>
+          
           {/* CTA - Primary Only */}
-          <div className="text-center mt-8">
+          <div className="text-center">
             <PrimaryCTA />
           </div>
         </div>
@@ -623,7 +698,7 @@ export default function Home() {
       </section>
 
       {/* ==========================================
-          FINAL CTA SECTION - Primary CTA Only
+          FINAL CTA SECTION - Primary CTA + LINE
           ========================================== */}
       <section className="section-padding bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white relative overflow-hidden">
         {/* Background Pattern */}
@@ -650,43 +725,45 @@ export default function Home() {
             </div>
             
             {/* PRIMARY CTA - Final Section */}
-            <div className="flex flex-col items-center gap-6">
+            <div className="flex flex-col items-center gap-4">
               <PrimaryCTA className="text-xl px-12 py-6" />
               
-              {/* Secondary Options */}
-              <div className="bg-white/10 backdrop-blur rounded-xl p-6 w-full max-w-md">
-                <p className="text-blue-200 text-sm mb-4">หรือซื้อผ่านแพลตฟอร์มอื่น</p>
-                <div className="flex justify-center gap-3">
-                  <Button 
+              {/* Secondary Options (ลด Visual Weight) */}
+              <div className="flex flex-col items-center gap-2 mt-2">
+                <p className="text-blue-300 text-xs">หรือซื้อผ่านแพลตฟอร์มอื่น</p>
+                <div className="flex justify-center gap-2">
+                  <button 
                     onClick={handleSecondaryLazadaClick}
-                    variant="outline"
-                    className="bg-transparent border-2 border-white/50 text-white hover:bg-white/10 px-4 py-2"
+                    className="text-blue-200 hover:text-white text-sm underline underline-offset-2 transition-colors"
                   >
                     Lazada
-                  </Button>
-                  <Button 
+                  </button>
+                  <span className="text-blue-400">|</span>
+                  <button 
                     onClick={handleSecondaryTiktokClick}
-                    variant="outline"
-                    className="bg-transparent border-2 border-white/50 text-white hover:bg-white/10 px-4 py-2"
+                    className="text-blue-200 hover:text-white text-sm underline underline-offset-2 transition-colors"
                   >
                     TikTok Shop
-                  </Button>
+                  </button>
                 </div>
               </div>
               
+              {/* LINE CTA - Final Section */}
+              <LineCTA variant="final" />
+              
               {/* Optional Links */}
-              <div className="text-center">
-                <p className="text-blue-300 text-xs mb-2">หรือเลือกซื้อจากร้านอื่น</p>
+              <div className="text-center mt-2">
+                <p className="text-blue-400 text-xs mb-1">หรือเลือกซื้อจากร้านอื่น</p>
                 <div className="flex justify-center gap-4 text-xs">
                   <button 
                     onClick={handleOptionalShopee2Click}
-                    className="text-blue-200 hover:text-white underline underline-offset-2 transition-colors"
+                    className="text-blue-300 hover:text-white underline underline-offset-2 transition-colors"
                   >
                     Shopee ร้านที่ 2
                   </button>
                   <button 
                     onClick={handleOptionalTiktok2Click}
-                    className="text-blue-200 hover:text-white underline underline-offset-2 transition-colors"
+                    className="text-blue-300 hover:text-white underline underline-offset-2 transition-colors"
                   >
                     TikTok Shop ร้านที่ 2
                   </button>
@@ -704,6 +781,15 @@ export default function Home() {
         <div className="container text-center">
           <p className="font-semibold text-white mb-2">N&Y SmileRich Co.,Ltd</p>
           <p className="text-sm mb-4">จำหน่ายอะไหล่เครื่องใช้ไฟฟ้าคุณภาพ</p>
+          <div className="flex justify-center gap-4 mb-4">
+            <button 
+              onClick={handleLineClick}
+              className="flex items-center gap-2 text-gray-400 hover:text-green-400 text-sm transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              LINE: @332zhzed
+            </button>
+          </div>
           <p className="text-xs">© 2024 N&Y SmileRich. All rights reserved.</p>
         </div>
       </footer>
