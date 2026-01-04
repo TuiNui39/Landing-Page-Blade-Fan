@@ -9,15 +9,25 @@
  * - CTA: Orange/Red gradient - Urgency
  */
 
-import { useEffect, useRef } from "react";
-import { Star, Check, Truck, Shield, FileText, ChevronDown, Wind, Zap, Clock, ThumbsUp, Package, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Star, Check, Truck, Shield, FileText, ChevronDown, Wind, Zap, Clock, ThumbsUp, Package, Phone, X, ShoppingCart, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-// Marketplace Links
-const SHOPEE_LINK = "https://shopee.co.th/product/32112521/29583660177/";
-const LAZADA_LINK = "https://www.lazada.co.th/shop/ny-smilerich";
-const TIKTOK_LINK = "https://www.tiktok.com/@nysmilerich";
+// Marketplace Links - ลิงก์ร้านค้าทั้งหมด
+const MARKETPLACE_LINKS = {
+  shopee: [
+    { name: "N&Y SmileRich (ร้านหลัก)", url: "https://shopee.co.th/product/32112521/29583660177", badge: "ร้านหลัก" },
+    { name: "N&Y SmileRich (ร้าน 2)", url: "https://shopee.co.th/product/738542242/43252040945", badge: "ร้านสำรอง" },
+  ],
+  lazada: [
+    { name: "N&Y SmileRich", url: "https://www.lazada.co.th/products/fanxx-12141618-a-i5713763330-s24363342600.html", badge: "" },
+  ],
+  tiktok: [
+    { name: "N&Y SmileRich (ร้าน 1)", url: "https://shop.tiktok.com/view/product/1731253635589113097?region=TH&source=seller_center", badge: "ร้านหลัก" },
+    { name: "N&Y SmileRich (ร้าน 2)", url: "https://shop.tiktok.com/view/product/1731253860199139267?region=TH&source=seller_center", badge: "ร้านสำรอง" },
+  ],
+};
 
 // Product Data - ใช้รูปภาพใหม่
 const SIZES = [
@@ -38,8 +48,163 @@ const REVIEWS = [
   { name: "คุณประเสริฐ", rating: 5, text: "ซื้อมา 3 ใบ เปลี่ยนทั้งบ้าน ลมแรงเหมือนซื้อพัดลมใหม่", date: "1 สัปดาห์ก่อน", image: "/images/review-3.png" },
 ];
 
+// Shop Selection Modal Component
+function ShopModal({ isOpen, onClose, platform }: { isOpen: boolean; onClose: () => void; platform: 'shopee' | 'lazada' | 'tiktok' | null }) {
+  if (!isOpen || !platform) return null;
+
+  const platformConfig = {
+    shopee: {
+      name: "Shopee",
+      color: "bg-gradient-to-r from-orange-500 to-red-500",
+      hoverColor: "hover:from-orange-600 hover:to-red-600",
+      icon: (
+        <svg className="w-6 h-6" viewBox="0 0 48 48" fill="currentColor">
+          <path d="M24 4C12.954 4 4 12.954 4 24s8.954 20 20 20 20-8.954 20-20S35.046 4 24 4zm0 36c-8.822 0-16-7.178-16-16S15.178 8 24 8s16 7.178 16 16-7.178 16-16 16z"/>
+          <path d="M24 12c-2.21 0-4 1.79-4 4v2h-4v4h4v10h4V22h4v-4h-4v-2c0-.55.45-1 1-1h3v-4h-3c-.34 0-.67.02-1 .05V12z"/>
+        </svg>
+      ),
+    },
+    lazada: {
+      name: "Lazada",
+      color: "bg-gradient-to-r from-blue-600 to-purple-600",
+      hoverColor: "hover:from-blue-700 hover:to-purple-700",
+      icon: (
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      ),
+    },
+    tiktok: {
+      name: "TikTok Shop",
+      color: "bg-gradient-to-r from-gray-900 to-gray-700",
+      hoverColor: "hover:from-black hover:to-gray-800",
+      icon: (
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+        </svg>
+      ),
+    },
+  };
+
+  const config = platformConfig[platform];
+  const links = MARKETPLACE_LINKS[platform];
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}></div>
+      
+      {/* Modal */}
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+        {/* Header */}
+        <div className={`${config.color} text-white p-6`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {config.icon}
+              <div>
+                <h3 className="text-xl font-bold">เลือกร้านค้า {config.name}</h3>
+                <p className="text-white/80 text-sm">กดเลือกร้านที่ต้องการสั่งซื้อ</p>
+              </div>
+            </div>
+            <button 
+              onClick={onClose}
+              className="p-2 hover:bg-white/20 rounded-full transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+        
+        {/* Shop List */}
+        <div className="p-4 space-y-3">
+          {links.map((shop, index) => (
+            <a
+              key={index}
+              href={shop.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex items-center gap-4 p-4 rounded-xl border-2 border-gray-100 hover:border-blue-500 hover:bg-blue-50 transition-all group`}
+            >
+              <div className={`w-12 h-12 ${config.color} rounded-full flex items-center justify-center text-white flex-shrink-0`}>
+                <Store className="w-6 h-6" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-gray-900 group-hover:text-blue-600">{shop.name}</span>
+                  {shop.badge && (
+                    <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded-full font-medium">
+                      {shop.badge}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-gray-500">กดเพื่อไปที่ร้านค้า</p>
+              </div>
+              <ShoppingCart className="w-5 h-5 text-gray-400 group-hover:text-blue-600" />
+            </a>
+          ))}
+        </div>
+        
+        {/* Footer */}
+        <div className="bg-gray-50 px-4 py-3 text-center">
+          <p className="text-xs text-gray-500">
+            💡 ทุกร้านมีสินค้าเหมือนกัน เลือกร้านที่สะดวกได้เลย
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Quick Buy Buttons Component
+function QuickBuyButtons({ onSelectPlatform }: { onSelectPlatform: (platform: 'shopee' | 'lazada' | 'tiktok') => void }) {
+  return (
+    <div className="flex flex-col sm:flex-row gap-3 justify-center">
+      <Button 
+        onClick={() => onSelectPlatform('shopee')}
+        className="btn-shopee text-lg px-8 py-4 flex items-center justify-center gap-2"
+      >
+        <svg className="w-5 h-5" viewBox="0 0 48 48" fill="currentColor">
+          <path d="M24 4C12.954 4 4 12.954 4 24s8.954 20 20 20 20-8.954 20-20S35.046 4 24 4zm0 36c-8.822 0-16-7.178-16-16S15.178 8 24 8s16 7.178 16 16-7.178 16-16 16z"/>
+        </svg>
+        ซื้อที่ Shopee
+        <span className="bg-white/20 text-xs px-2 py-0.5 rounded-full">2 ร้าน</span>
+      </Button>
+      <a href={MARKETPLACE_LINKS.lazada[0].url} target="_blank" rel="noopener noreferrer">
+        <Button className="w-full sm:w-auto btn-lazada text-lg px-8 py-4 flex items-center justify-center gap-2">
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          ซื้อที่ Lazada
+        </Button>
+      </a>
+      <Button 
+        onClick={() => onSelectPlatform('tiktok')}
+        className="btn-tiktok text-lg px-8 py-4 flex items-center justify-center gap-2"
+      >
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+        </svg>
+        ซื้อที่ TikTok
+        <span className="bg-white/20 text-xs px-2 py-0.5 rounded-full">2 ร้าน</span>
+      </Button>
+    </div>
+  );
+}
+
 export default function Home() {
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedPlatform, setSelectedPlatform] = useState<'shopee' | 'lazada' | 'tiktok' | null>(null);
+
+  const openModal = (platform: 'shopee' | 'lazada' | 'tiktok') => {
+    setSelectedPlatform(platform);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setSelectedPlatform(null);
+  };
 
   useEffect(() => {
     // Scroll animation observer
@@ -67,27 +232,32 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Sticky CTA Bar */}
+      {/* Shop Selection Modal */}
+      <ShopModal isOpen={modalOpen} onClose={closeModal} platform={selectedPlatform} />
+
+      {/* Sticky CTA Bar - Mobile */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 p-3 md:hidden">
         <div className="flex gap-2">
-          <a href={SHOPEE_LINK} target="_blank" rel="noopener noreferrer" className="flex-1">
-            <Button className="w-full btn-shopee text-sm py-2">
-              <Package className="w-4 h-4 mr-1" />
-              Shopee
-            </Button>
-          </a>
-          <a href={LAZADA_LINK} target="_blank" rel="noopener noreferrer" className="flex-1">
+          <Button 
+            onClick={() => openModal('shopee')}
+            className="flex-1 btn-shopee text-sm py-2"
+          >
+            <Package className="w-4 h-4 mr-1" />
+            Shopee
+          </Button>
+          <a href={MARKETPLACE_LINKS.lazada[0].url} target="_blank" rel="noopener noreferrer" className="flex-1">
             <Button className="w-full btn-lazada text-sm py-2">
               <Package className="w-4 h-4 mr-1" />
               Lazada
             </Button>
           </a>
-          <a href={TIKTOK_LINK} target="_blank" rel="noopener noreferrer" className="flex-1">
-            <Button className="w-full btn-tiktok text-sm py-2">
-              <Package className="w-4 h-4 mr-1" />
-              TikTok
-            </Button>
-          </a>
+          <Button 
+            onClick={() => openModal('tiktok')}
+            className="flex-1 btn-tiktok text-sm py-2"
+          >
+            <Package className="w-4 h-4 mr-1" />
+            TikTok
+          </Button>
         </div>
       </div>
 
@@ -139,11 +309,12 @@ export default function Home() {
               
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
-                <a href={SHOPEE_LINK} target="_blank" rel="noopener noreferrer">
-                  <Button className="btn-cta animate-pulse-glow text-lg px-8 py-4 w-full sm:w-auto">
-                    สั่งซื้อเลย
-                  </Button>
-                </a>
+                <Button 
+                  onClick={() => openModal('shopee')}
+                  className="btn-cta animate-pulse-glow text-lg px-8 py-4 w-full sm:w-auto"
+                >
+                  สั่งซื้อเลย
+                </Button>
                 <Button 
                   variant="outline" 
                   className="bg-transparent border-2 border-white text-white hover:bg-white hover:text-blue-700 text-lg px-8 py-4"
@@ -155,7 +326,7 @@ export default function Home() {
               </div>
             </div>
             
-            {/* Right: Product Image - ใช้รูปใหม่ */}
+            {/* Right: Product Image */}
             <div className="relative flex justify-center">
               <div className="relative animate-float">
                 <img 
@@ -228,7 +399,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Benefits Section - ใช้รูปใหม่ */}
+      {/* Benefits Section */}
       <section className="section-padding bg-gray-50">
         <div className="container">
           <div className="scroll-animate text-center mb-12">
@@ -238,7 +409,7 @@ export default function Home() {
           </div>
           
           <div className="grid md:grid-cols-2 gap-8 items-center mb-12">
-            {/* Image - ใช้รูปใหม่ */}
+            {/* Image */}
             <div className="scroll-animate">
               <img 
                 src="/images/benefit-thick.png" 
@@ -286,7 +457,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Size Options Section - ใช้รูปใหม่ */}
+      {/* Size Options Section */}
       <section id="sizes" className="section-padding bg-white">
         <div className="container">
           <div className="scroll-animate text-center mb-12">
@@ -329,20 +500,21 @@ export default function Home() {
           
           {/* CTA */}
           <div className="text-center mt-8">
-            <a href={SHOPEE_LINK} target="_blank" rel="noopener noreferrer">
-              <Button className="btn-cta text-lg px-10 py-4">
-                เลือกซื้อตามขนาด
-              </Button>
-            </a>
+            <Button 
+              onClick={() => openModal('shopee')}
+              className="btn-cta text-lg px-10 py-4"
+            >
+              เลือกซื้อตามขนาด
+            </Button>
           </div>
         </div>
       </section>
 
-      {/* Compatibility Section - ใช้รูปใหม่ */}
+      {/* Compatibility Section */}
       <section className="section-padding bg-gradient-to-br from-blue-50 to-white">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-8 items-center">
-            {/* Images - ใช้รูปใหม่ */}
+            {/* Images */}
             <div className="scroll-animate order-2 md:order-1 grid grid-cols-2 gap-4">
               <img 
                 src="/images/compat-1.png" 
@@ -392,7 +564,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Social Proof Section - ใช้รูปใหม่ */}
+      {/* Social Proof Section */}
       <section className="section-padding bg-white">
         <div className="container">
           <div className="scroll-animate text-center mb-12">
@@ -470,7 +642,7 @@ export default function Home() {
         </div>
         
         <div className="container relative text-center">
-          <div className="scroll-animate max-w-2xl mx-auto">
+          <div className="scroll-animate max-w-3xl mx-auto">
             <h2 className="text-2xl md:text-4xl font-bold mb-4">
               พร้อมเปลี่ยนใบพัดแล้วหรือยัง?
             </h2>
@@ -486,32 +658,26 @@ export default function Home() {
               <p className="text-blue-200 text-sm">ประหยัดกว่าซื้อพัดลมใหม่หลายเท่า!</p>
             </div>
             
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href={SHOPEE_LINK} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none">
-                <Button className="w-full sm:w-auto btn-shopee text-lg px-8 py-4 flex items-center justify-center gap-2">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                  </svg>
-                  ซื้อที่ Shopee
-                </Button>
-              </a>
-              <a href={LAZADA_LINK} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none">
-                <Button className="w-full sm:w-auto btn-lazada text-lg px-8 py-4 flex items-center justify-center gap-2">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                  </svg>
-                  ซื้อที่ Lazada
-                </Button>
-              </a>
-              <a href={TIKTOK_LINK} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none">
-                <Button className="w-full sm:w-auto btn-tiktok text-lg px-8 py-4 flex items-center justify-center gap-2">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
-                  </svg>
-                  ซื้อที่ TikTok Shop
-                </Button>
-              </a>
+            {/* Platform Selection */}
+            <div className="bg-white/10 backdrop-blur rounded-2xl p-6 mb-8">
+              <p className="text-white font-semibold mb-4">เลือกแพลตฟอร์มที่สะดวก</p>
+              <QuickBuyButtons onSelectPlatform={openModal} />
+            </div>
+
+            {/* All Shops Summary */}
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="bg-white/10 rounded-xl p-4">
+                <p className="text-2xl font-bold text-yellow-300">2</p>
+                <p className="text-blue-200 text-sm">ร้าน Shopee</p>
+              </div>
+              <div className="bg-white/10 rounded-xl p-4">
+                <p className="text-2xl font-bold text-yellow-300">1</p>
+                <p className="text-blue-200 text-sm">ร้าน Lazada</p>
+              </div>
+              <div className="bg-white/10 rounded-xl p-4">
+                <p className="text-2xl font-bold text-yellow-300">2</p>
+                <p className="text-blue-200 text-sm">ร้าน TikTok</p>
+              </div>
             </div>
           </div>
         </div>
