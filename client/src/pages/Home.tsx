@@ -19,12 +19,12 @@ const SHOPEE_LINK = "https://shopee.co.th/product/32112521/29583660177/";
 const LAZADA_LINK = "https://www.lazada.co.th/shop/ny-smilerich";
 const TIKTOK_LINK = "https://www.tiktok.com/@nysmilerich";
 
-// Product Data
+// Product Data - ใช้รูปภาพใหม่
 const SIZES = [
-  { size: "12 นิ้ว", image: "/images/FAN12-KJ.png", price: "฿68" },
-  { size: "14 นิ้ว", image: "/images/FAN14-KJ.png", price: "฿72" },
-  { size: "16 นิ้ว", image: "/images/FAN16-KJ.png", price: "฿78" },
-  { size: "18 นิ้ว", image: "/images/FAN18-KJ.png", price: "฿85" },
+  { size: "12 นิ้ว", image: "/images/size-12.png", price: "฿68" },
+  { size: "14 นิ้ว", image: "/images/size-14.png", price: "฿72" },
+  { size: "16 นิ้ว", image: "/images/size-16.png", price: "฿78" },
+  { size: "18 นิ้ว", image: "/images/size-18.png", price: "฿85" },
 ];
 
 const COMPATIBLE_BRANDS = [
@@ -33,9 +33,9 @@ const COMPATIBLE_BRANDS = [
 ];
 
 const REVIEWS = [
-  { name: "คุณสมชาย", rating: 5, text: "ใบหนามาก ลมแรงกว่าเดิมเยอะ คุ้มค่ามากครับ", date: "2 วันก่อน" },
-  { name: "คุณวิภา", rating: 5, text: "สั่งมาเปลี่ยนพัดลม Hatari ใส่ได้พอดีเลย ส่งไวมาก", date: "5 วันก่อน" },
-  { name: "คุณประเสริฐ", rating: 5, text: "ซื้อมา 3 ใบ เปลี่ยนทั้งบ้าน ลมแรงเหมือนซื้อพัดลมใหม่", date: "1 สัปดาห์ก่อน" },
+  { name: "คุณสมชาย", rating: 5, text: "ใบหนามาก ลมแรงกว่าเดิมเยอะ คุ้มค่ามากครับ", date: "2 วันก่อน", image: "/images/review-1.png" },
+  { name: "คุณวิภา", rating: 5, text: "สั่งมาเปลี่ยนพัดลม Hatari ใส่ได้พอดีเลย ส่งไวมาก", date: "5 วันก่อน", image: "/images/review-2.png" },
+  { name: "คุณประเสริฐ", rating: 5, text: "ซื้อมา 3 ใบ เปลี่ยนทั้งบ้าน ลมแรงเหมือนซื้อพัดลมใหม่", date: "1 สัปดาห์ก่อน", image: "/images/review-3.png" },
 ];
 
 export default function Home() {
@@ -155,13 +155,13 @@ export default function Home() {
               </div>
             </div>
             
-            {/* Right: Product Image */}
+            {/* Right: Product Image - ใช้รูปใหม่ */}
             <div className="relative flex justify-center">
               <div className="relative animate-float">
                 <img 
-                  src="/images/hero_image.png" 
+                  src="/images/hero-main.png" 
                   alt="ใบพัดลมเกรด A ใบหนา" 
-                  className="w-full max-w-md drop-shadow-2xl"
+                  className="w-full max-w-md drop-shadow-2xl rounded-lg"
                 />
                 {/* Floating badges */}
                 <div className="absolute -top-4 -right-4 bg-red-500 text-white px-4 py-2 rounded-full font-bold text-sm shadow-lg">
@@ -228,7 +228,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Benefits Section */}
+      {/* Benefits Section - ใช้รูปใหม่ */}
       <section className="section-padding bg-gray-50">
         <div className="container">
           <div className="scroll-animate text-center mb-12">
@@ -237,12 +237,12 @@ export default function Home() {
             </h2>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8 items-center">
-            {/* Image */}
+          <div className="grid md:grid-cols-2 gap-8 items-center mb-12">
+            {/* Image - ใช้รูปใหม่ */}
             <div className="scroll-animate">
               <img 
-                src="/images/benefits_image.png" 
-                alt="คุณสมบัติใบพัดลมเกรด A" 
+                src="/images/benefit-thick.png" 
+                alt="คุณสมบัติใบพัดลมเกรด A - ใบหนา" 
                 className="w-full max-w-lg mx-auto rounded-xl shadow-lg"
               />
             </div>
@@ -267,10 +267,26 @@ export default function Home() {
               ))}
             </div>
           </div>
+
+          {/* Additional benefit images */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="scroll-animate">
+              <img src="/images/benefit-strong.png" alt="ใบพัดแข็งแรง" className="w-full rounded-lg shadow-md" />
+            </div>
+            <div className="scroll-animate" style={{ animationDelay: "0.1s" }}>
+              <img src="/images/benefit-wind.png" alt="ลมแรง" className="w-full rounded-lg shadow-md" />
+            </div>
+            <div className="scroll-animate" style={{ animationDelay: "0.2s" }}>
+              <img src="/images/benefit-4.png" alt="คุณสมบัติเพิ่มเติม" className="w-full rounded-lg shadow-md" />
+            </div>
+            <div className="scroll-animate" style={{ animationDelay: "0.3s" }}>
+              <img src="/images/review-4.png" alt="รีวิวจากลูกค้า" className="w-full rounded-lg shadow-md" />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Size Options Section */}
+      {/* Size Options Section - ใช้รูปใหม่ */}
       <section id="sizes" className="section-padding bg-white">
         <div className="container">
           <div className="scroll-animate text-center mb-12">
@@ -322,16 +338,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Compatibility Section */}
+      {/* Compatibility Section - ใช้รูปใหม่ */}
       <section className="section-padding bg-gradient-to-br from-blue-50 to-white">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-8 items-center">
-            {/* Image */}
-            <div className="scroll-animate order-2 md:order-1">
+            {/* Images - ใช้รูปใหม่ */}
+            <div className="scroll-animate order-2 md:order-1 grid grid-cols-2 gap-4">
               <img 
-                src="/images/FAN16-KJ-8-J.png" 
+                src="/images/compat-1.png" 
                 alt="ใช้ได้กับพัดลมหลายยี่ห้อ" 
-                className="w-full max-w-lg mx-auto"
+                className="w-full rounded-lg shadow-md"
+              />
+              <img 
+                src="/images/compat-2.png" 
+                alt="ใช้ได้กับพัดลมหลายยี่ห้อ" 
+                className="w-full rounded-lg shadow-md"
               />
             </div>
             
@@ -371,7 +392,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Social Proof Section */}
+      {/* Social Proof Section - ใช้รูปใหม่ */}
       <section className="section-padding bg-white">
         <div className="container">
           <div className="scroll-animate text-center mb-12">
@@ -385,6 +406,22 @@ export default function Home() {
               <span className="text-2xl font-bold text-gray-900 ml-2">4.9</span>
             </div>
             <p className="text-gray-600">จากรีวิวกว่า 500+ รายการ</p>
+          </div>
+          
+          {/* Review Images */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="scroll-animate">
+              <img src="/images/review-1.png" alt="รีวิวจากลูกค้า 1" className="w-full rounded-lg shadow-md" />
+            </div>
+            <div className="scroll-animate" style={{ animationDelay: "0.1s" }}>
+              <img src="/images/review-2.png" alt="รีวิวจากลูกค้า 2" className="w-full rounded-lg shadow-md" />
+            </div>
+            <div className="scroll-animate" style={{ animationDelay: "0.2s" }}>
+              <img src="/images/review-3.png" alt="รีวิวจากลูกค้า 3" className="w-full rounded-lg shadow-md" />
+            </div>
+            <div className="scroll-animate" style={{ animationDelay: "0.3s" }}>
+              <img src="/images/review-4.png" alt="รีวิวจากลูกค้า 4" className="w-full rounded-lg shadow-md" />
+            </div>
           </div>
           
           <div className="grid md:grid-cols-3 gap-6 mb-12">
