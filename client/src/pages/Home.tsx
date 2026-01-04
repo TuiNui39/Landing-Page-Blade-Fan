@@ -159,11 +159,11 @@ function SecondaryCTAs({ showLabel = true }: { showLabel?: boolean }) {
 function LineCTA({ variant = "default" }: { variant?: "default" | "hero" | "final" }) {
   if (variant === "hero") {
     return (
-      <div className="flex flex-col items-center md:items-start gap-2 mt-4">
-        <p className="text-blue-200 text-sm">ไม่แน่ใจรุ่นหรือขนาด? สอบถามทาง LINE ได้เลย</p>
+      <div className="flex flex-col items-center md:items-start gap-2 mt-4 bg-white/10 backdrop-blur rounded-lg p-4">
+        <p className="text-white text-sm font-medium">ไม่แน่ใจรุ่นหรือขนาด? สอบถามทาง LINE ได้เลย</p>
         <button 
           onClick={handleLineClick}
-          className="flex items-center gap-2 text-white/80 hover:text-white text-sm underline underline-offset-2 transition-colors"
+          className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           <MessageCircle className="w-4 h-4" />
           แอด LINE ปรึกษาฟรี @332zhzed
